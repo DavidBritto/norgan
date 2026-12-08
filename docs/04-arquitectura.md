@@ -12,10 +12,11 @@ flowchart TD
     A --> C[Corralón y logística]
     A --> H[Producción]
     A --> O[Obras y herramientas]
+    A --> P[Personal y cuentas corrientes]
     A --> T[Transferencias y conciliación]
     A --> R[Consulta gerencial]
   end
-  M & C & H & O & T --> DB[(PostgreSQL: dominios separados)]
+  M & C & H & O & P & T --> DB[(PostgreSQL: dominios separados)]
   DB --> OB[Outbox transaccional]
   OB --> Q[Cola y trabajador asíncrono]
   Q --> PR[(Modelo de lectura y agregados)]
@@ -30,6 +31,8 @@ flowchart TD
 Bases/esquemas por unidad o ámbito según aislamiento jurídico y operativo. En un PostgreSQL compartido, claves de unidad obligatorias, restricciones compuestas, autorización en servidor y RLS como defensa adicional (pruebas de aislamiento, rol de app sin bypass). Si aislamiento contractual exige bases separadas, adaptar. No permitir escrituras directas entre módulos; interfaces explícitas. Gerencia consume vistas/agregados, no modifica transacciones. Separar datos sensibles de asistencia. Identidad, catálogos, unidades de medida y monedas comunes solo cuando estén aprobados.
 
 ## Modelo conceptual mínimo
+Ver desagregación por módulo, núcleo transversal y fronteras externas en [04b-modelo-datos.md](04b-modelo-datos.md), y los estándares transversales de escalabilidad, seguridad y velocidad en [04c-estandares-diseno.md](04c-estandares-diseno.md).
+
 ```mermaid
 erDiagram
   UNIDAD ||--o{ SEDE : contiene
@@ -37,6 +40,12 @@ erDiagram
   UNIDAD ||--o{ ASIGNACION_ROL : delimita
   UNIDAD ||--o{ MOVIMIENTO : registra
   UNIDAD ||--o{ PROYECTO : gestiona
+  OFICIO ||--o{ PERSONAL : categoriza
+  PERSONAL ||--|| CUENTA_CORRIENTE : habilita
+  UNIDAD ||--o{ CONSUMO_CC : origina
+  CUENTA_CORRIENTE ||--o{ CONSUMO_CC : acumula
+  PERSONAL ||--o{ LIQUIDACION_PAGA : liquida
+  LIQUIDACION_PAGA ||--o{ CONSUMO_CC : salda_en_cero
   PROYECTO ||--o{ PRESUPUESTO_VERSION : posee
   PROYECTO ||--o{ ETAPA : planifica
   ETAPA ||--o{ AVANCE : registra

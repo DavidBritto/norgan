@@ -32,4 +32,4 @@ flowchart TD
 4. Transferir acceso y rotar secretos; entregar facturación cloud, presupuesto, calendario de parches, backups y contacto de escalamiento. Cliente controla licencias, hardware y dominio.
 5. Acordar período de garantía y severidades/horarios de soporte, mantenimiento preventivo y evolutivo aparte. No prometer disponibilidad 24/7 sin contrato y responsables. Salida: exportación de datos en formatos documentados, IaC, procedimiento de migración y recuperación.
 
-Referencia: [AWS Well-Architected Reliability](https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html), [RDS](https://docs.aws.amazon.com/AmazonRDS/latest/gettingstartedguide/concepts.html).
+Referencia: [estándares de diseño](04c-estandares-diseno.md), [AWS Well-Architected Reliability](https://docs.aws.amazon.com/wellarchitected/latest/framework/reliability.html), [RDS](https://docs.aws.amazon.com/AmazonRDS/latest/gettingstartedguide/concepts.html).

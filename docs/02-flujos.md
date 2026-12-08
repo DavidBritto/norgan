@@ -9,16 +9,22 @@ flowchart TD
   A --> B{Sistema existente suficiente?}
   B -->|Sí| C[Operar en sistema existente]
   B -->|No, con aprobación| D[Módulo propio: catálogo y ventas]
-  D --> E[Registrar productos, cantidades y pago]
-  E --> F{Venta confirmada?}
-  F -->|No| G[Anular intento o resolver excepción]
+  D --> E[Registrar productos y cantidades]
+  E --> E1{Modalidad de pago}
+  E1 -->|Contado, QR, transferencia o tarjeta| F{Venta confirmada?}
+  E1 -->|Cuenta corriente personal| E2[Identificar trabajador por DNI en padrón compartido]
+  E2 --> E3{Habilitado y dentro de tope?}
+  E3 -->|No| G[Anular intento o resolver excepción]
+  E3 -->|Sí| E4[Anotar consumo en cuenta corriente del período]
+  E4 --> H
+  F -->|No| G
   F -->|Sí| H[Registrar venta y movimiento de stock]
   H --> I[Flujo fiscal autorizado]
   C --> J[Exportación o API autorizada]
   I --> K[Cierre y conciliación de turno]
   J --> L[Validar, deduplicar y conciliar]
   K --> L
-  L --> M[Indicadores de ventas, caja, stock y margen]
+  L --> M[Indicadores de ventas, caja, stock, cuenta corriente y margen]
   M --> N[Gerencia de unidad]
   M --> O[Consolidación central]
   L -->|Error| P[Cola de incidencias y corrección auditada]
@@ -33,7 +39,11 @@ flowchart TD
   B --> C{Stock disponible?}
   C -->|No| D[Reabastecer o informar faltante]
   C -->|Sí| E[Reserva o venta según proceso]
-  E --> F[Preparar materiales en depósito]
+  E --> E1{Modalidad}
+  E1 -->|Cliente externo / obra| F[Preparar materiales en depósito]
+  E1 -->|Cuenta corriente personal| E2[Validar trabajador por DNI y tope del período]
+  E2 -->|Rechazado| D
+  E2 -->|Aprobado| E3[Anotar consumo en cuenta corriente] --> F
   F --> G[Control de cantidades y responsable]
   G --> H{Retiro o entrega?}
   H -->|Retiro| I[Constancia de retiro]
@@ -93,6 +103,46 @@ flowchart TD
 ```
 Ver [detalle de obras](03-obras.md).
 
+## Personal, cuenta corriente y liquidación
+```mermaid
+flowchart TD
+  A[RRHH o administrativo de constructora] --> B["Alta rápida: nombre, DNI, edad, oficio y plazo (semana, quincena o mes)"]
+  B --> C[Asignar categoría por oficio y tarifa de paga]
+  C --> D[Publicar en padrón compartido como cliente habilitado]
+  D --> E[Neo Market: compras anotadas en cuenta corriente]
+  D --> F[Corralón: retiros anotados en cuenta corriente]
+  E & F --> G[Acumular saldo del período vigente por trabajador y unidad]
+  G --> H{Cierre del plazo de pago}
+  H -->|Semana / quincena / mes| I[Calcular haber según oficio y asistencia aprobada]
+  I --> J[Consolidar deudas en Neo Market y Corralón]
+  J --> K{Saldo cubre los descuentos?}
+  K -->|Sí| L[Descontar consumos de la paga y calcular neto restante]
+  K -->|No| M[Incidencia y regla de saldo remanente autorizada]
+  M --> L
+  L --> N[Pagar únicamente el neto restante al trabajador]
+  L --> O[Compensar internamente y dejar cuentas corrientes en 0]
+```
+
+```mermaid
+sequenceDiagram
+  participant T as Trabajador
+  participant U as Neo Market o Corralón
+  participant S as Sistema (Padrón y CC)
+  participant L as Liquidación Constructora
+  L->>S: Alta con nombre, DNI, edad, oficio y plazo de pago
+  S-->>U: Trabajador habilitado como cliente de cuenta corriente
+  T->>U: Retira mercadería o materiales anotados (DNI)
+  U->>S: Validar habilitación, plazo activo y tope
+  S-->>U: Autorizado: registrar cargo en cuenta corriente
+  Note over U,S: Saldo abierto durante la semana, quincena o mes
+  L->>S: Cierre de período: consultar haberes por oficio y saldos CC
+  S-->>L: Detalle de consumos Neo Market y Corralón
+  L->>S: Registrar liquidación (haber - descuentos)
+  L->>T: Pagar saldo neto restante
+  S-->>U: Cancelar deuda y dejar cuenta corriente en 0
+```
+El límite de crédito por período, el tratamiento de consumos que excedan la paga, las bajas anticipadas y el encuadre laboral/fiscal del descuento en recibo quedan sujetos a validación con contador y asesor laboral en Sprint 0. No mezclar cobranzas de clientes externos con compensaciones internas de personal.
+
 ## Transferencias entre unidades o proyectos
 ```mermaid
 sequenceDiagram
@@ -143,6 +193,7 @@ flowchart LR
   B[Stock y despacho] --> E
   C[Producción y costo] --> E
   D[Avance y recursos de obra] --> E
+  P[Personal, pagos y compensación CC] --> E
   E --> F{Calidad y conciliación}
   F -->|Rechazo| G[Incidencias y responsable]
   G --> E

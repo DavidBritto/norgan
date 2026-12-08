@@ -87,7 +87,10 @@ flowchart TD
   F --> G[Sincronización y deduplicación]
   G --> H[Revisión de incidencias por RRHH autorizado]
   H --> I[Asistencia y horas aprobadas]
-  I --> J[Costos de mano de obra autorizados]
+  I --> K["Cruzar con categoría por oficio y plazo (semana, quincena, mes)"]
+  K --> L[Descontar cuenta corriente de Neo Market y Corralón]
+  L --> M[Pagar neto restante y dejar cuentas en 0]
+  L --> J[Costos de mano de obra autorizados]
 ```
 Antes de comprar: revisar base legal y proporcionalidad, información a trabajadores, alternativa no biométrica, retención y eliminación, derechos, acceso, contrato del proveedor y seguridad con asesor laboral/privacidad. No almacenar huellas crudas ni plantillas en plataforma central; priorizar verificación en dispositivo, solo evento mínimo. No confundir asistencia con tiempo productivo ni desempeño. No usar como único mecanismo de acceso de emergencia. Ver [AAIP](https://www.argentina.gob.ar/node/130907) y [datos personales](https://www.argentina.gob.ar/node/159936).
 
