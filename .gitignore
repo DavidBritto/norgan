@@ -1,0 +1,15 @@
+# Nunca versionar credenciales ni datos de producción
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.tfstate
+*.tfstate.*
+.terraform/
+__pycache__/
+node_modules/
+secrets/
+exports/
+backups/
+data-real/
